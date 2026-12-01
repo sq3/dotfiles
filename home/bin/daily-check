@@ -1,0 +1,60 @@
+#!/bin/zsh
+# Daily maintenance reminders as macOS notifications. Run by the launchd agent
+# in home.nix; only notifies, never commits, pulls or upgrades.
+# Run by hand with: ~/bin/daily-check (DRY_RUN=1 prints instead of notifying)
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export HOMEBREW_NO_ENV_HINTS=1
+
+NOTIFY=/opt/homebrew/bin/terminal-notifier
+WEZTERM=/opt/homebrew/bin/wezterm
+FLAKE_MAX_DAYS=30
+
+notify() { # group title message click-command
+  if [[ -n $DRY_RUN ]]; then
+    print -r -- "[$2] $3  (click: $4)"
+  else
+    "$NOTIFY" -group "daily-check-$1" -title "$2" -message "$3" -execute "$4" >/dev/null
+  fi
+}
+
+# Counts for a git repo: "<uncommitted> <unpushed> <behind>"
+git_state() {
+  local dir=$1
+  local dirty=$(git -C "$dir" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+  local ahead=0 behind=0
+  if git -C "$dir" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
+    read ahead behind < <(git -C "$dir" rev-list --left-right --count 'HEAD...@{u}')
+  fi
+  echo "$dirty $ahead $behind"
+}
+
+check_repo() { # group title dir fetch(yes/no)
+  local dir=$3
+  [[ -d $dir/.git ]] || return
+  # Only fetch repos that need no auth; a background SSH fetch would prompt
+  [[ $4 == yes ]] && git -C "$dir" fetch --quiet 2>/dev/null
+  local dirty ahead behind parts=()
+  read dirty ahead behind < <(git_state "$dir")
+  (( dirty ))  && parts+=("$dirty uncommitted")
+  (( ahead ))  && parts+=("$ahead unpushed")
+  (( behind )) && parts+=("behind by $behind")
+  (( ${#parts} )) && notify "$1" "$2" "${(j:, :)parts}" "$WEZTERM start --cwd $dir"
+}
+
+check_repo dotfiles "Dotfiles" "$HOME/dotfiles" yes
+check_repo requesty-sync "requesty-sync" "$HOME/.agents/skills/requesty-sync" no
+
+# Homebrew: casks that update themselves (--greedy) are left out
+brew update --quiet >/dev/null 2>&1
+outdated=$(brew outdated --quiet 2>/dev/null | wc -l | tr -d ' ')
+(( outdated )) && notify brew "Homebrew" "$outdated updates available. Click to run brew upgrade." \
+  "$WEZTERM start -- zsh -lc 'brew upgrade; exec zsh'"
+
+# Nix: age of the last commit that touched flake.lock
+locked=$(git -C "$HOME/dotfiles" log -1 --format=%ct -- flake.lock 2>/dev/null)
+if [[ -n $locked ]]; then
+  age=$(( ($(date +%s) - locked) / 86400 ))
+  (( age > FLAKE_MAX_DAYS )) && notify nix "Nix" "flake.lock is $age days old. Click to run nix flake update." \
+    "$WEZTERM start --cwd $HOME/dotfiles -- zsh -lc 'nix flake update; exec zsh'"
+fi
+exit 0

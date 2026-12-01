@@ -15,6 +15,7 @@ let
     ".vim"
     ".claude/statusline-command.sh"
     ".claude/output-styles"
+    "bin/daily-check"
   ];
 
   configFiles = [
@@ -70,6 +71,18 @@ in
       fi
     '') devClones)
   );
+
+  # Daily reminders (git state, Homebrew, flake.lock) as notifications; see home/bin/daily-check.
+  # Missed runs (Mac asleep at 09:00) run on wake.
+  launchd.agents.daily-check = {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${config.home.homeDirectory}/bin/daily-check" ];
+      StartCalendarInterval = [{ Hour = 9; Minute = 0; }];
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/daily-check.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/daily-check.log";
+    };
+  };
 
   # The repo is public: keep the gitleaks hooks from .pre-commit-config.yaml installed
   home.activation.installDotfilesHooks = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
