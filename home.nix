@@ -53,7 +53,11 @@ in
   home.packages = [ pkgs.tflint ];
 
   home.file = lib.genAttrs homeFiles link;
-  xdg.configFile = lib.genAttrs configFiles (p: link ".config/${p}");
+  xdg.configFile = lib.genAttrs configFiles (p: link ".config/${p}") // {
+    # Repos daily-check watches: ~/dotfiles plus every devClones repo
+    "daily-check/repos".text =
+      lib.concatMapStrings (dir: "${config.home.homeDirectory}/${dir}\n") ([ "dotfiles" ] ++ lib.attrNames devClones);
+  };
 
   home.activation.cloneShellPlugins = lib.hm.dag.entryAfter [ "writeBoundary" ] (
     lib.concatStrings (lib.mapAttrsToList (dir: url: ''

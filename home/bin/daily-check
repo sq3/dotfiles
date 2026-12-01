@@ -28,21 +28,29 @@ git_state() {
   echo "$dirty $ahead $behind"
 }
 
-check_repo() { # group title dir fetch(yes/no)
-  local dir=$3
-  [[ -d $dir/.git ]] || return
-  # Only fetch repos that need no auth; a background SSH fetch would prompt
-  [[ $4 == yes ]] && git -C "$dir" fetch --quiet 2>/dev/null
-  local dirty ahead behind parts=()
+# Repos: ~/dotfiles plus every devClones repo, listed by home.nix
+REPOS_FILE=$HOME/.config/daily-check/repos
+repo_lines=() first_dir=
+for dir in ${(f)"$(cat "$REPOS_FILE" 2>/dev/null)"}; do
+  [[ -d $dir/.git ]] || continue
+  # Fetch only HTTPS remotes, without prompting; SSH would ask for key approval
+  [[ $(git -C "$dir" remote get-url origin 2>/dev/null) == https://* ]] &&
+    GIT_TERMINAL_PROMPT=0 git -C "$dir" fetch --quiet 2>/dev/null
   read dirty ahead behind < <(git_state "$dir")
+  parts=()
   (( dirty ))  && parts+=("$dirty uncommitted")
   (( ahead ))  && parts+=("$ahead unpushed")
-  (( behind )) && parts+=("behind by $behind")
-  (( ${#parts} )) && notify "$1" "$2" "${(j:, :)parts}" "$WEZTERM start --cwd $dir"
-}
-
-check_repo dotfiles "Dotfiles" "$HOME/dotfiles" yes
-check_repo requesty-sync "requesty-sync" "$HOME/.agents/skills/requesty-sync" no
+  (( behind )) && parts+=("$behind behind")
+  if (( ${#parts} )); then
+    repo_lines+=("${dir:t}: ${(j:, :)parts}")
+    [[ -z $first_dir ]] && first_dir=$dir
+  fi
+done
+if (( ${#repo_lines} )); then
+  title="Repos: ${#repo_lines} need attention"
+  (( ${#repo_lines} == 1 )) && title="Repos: 1 needs attention"
+  notify repos "$title" "${(pj:\n:)repo_lines}" "$WEZTERM start --cwd $first_dir"
+fi
 
 # Homebrew: casks that update themselves (--greedy) are left out
 brew update --quiet >/dev/null 2>&1
