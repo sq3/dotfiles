@@ -34,6 +34,12 @@ let
     ".oh-my-zsh/custom/plugins/zsh-autosuggestions" = "https://github.com/zsh-users/zsh-autosuggestions.git";
     ".tmux/plugins/tpm" = "https://github.com/tmux-plugins/tpm.git";
   };
+
+  # Repos I develop in place: full clone over SSH on first activation only.
+  # Private, so a missing SSH key only warns instead of failing the switch.
+  devClones = {
+    ".agents/skills/requesty-sync" = "git@gitlab.codecentric.de:marc.schnitzius/requesty-sync.git";
+  };
 in
 {
   imports = [ ./skills.nix ];
@@ -54,6 +60,15 @@ in
         run ${pkgs.git}/bin/git clone --depth 1 ${url} "$HOME/${dir}"
       fi
     '') clones)
+  );
+
+  home.activation.cloneDevRepos = lib.hm.dag.entryAfter [ "writeBoundary" ] (
+    lib.concatStrings (lib.mapAttrsToList (dir: url: ''
+      if [ ! -e "$HOME/${dir}" ]; then
+        run ${pkgs.git}/bin/git clone ${url} "$HOME/${dir}" \
+          || warnEcho "Could not clone ${url}; clone it by hand into ~/${dir}"
+      fi
+    '') devClones)
   );
 
   # The repo is public: keep the gitleaks hooks from .pre-commit-config.yaml installed
