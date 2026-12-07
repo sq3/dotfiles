@@ -1,0 +1,18 @@
+#!/bin/sh
+# Lists Privacy & Security grants (TCC) and Location Services clients.
+# Needs Full Disk Access for the terminal (System Settings > Privacy & Security).
+q="select service, client, case auth_value when 0 then 'deny' when 2 then 'allow' when 3 then 'limited' else auth_value end, datetime(last_modified,'unixepoch','localtime') from access order by service, client;"
+for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+  echo "== $db"
+  if out=$(sqlite3 -readonly -separator ' | ' "$db" "$q" 2>&1); then
+    printf '%s\n' "${out:-(no entries)}" | sed 's/^kTCCService//'
+  else
+    echo "error: $out"
+  fi
+done
+echo "== Location Services: allowed (sudo)"
+sudo /bin/cat /var/db/locationd/clients.plist | /usr/bin/python3 -I -c '
+import plistlib, sys
+for k, v in plistlib.loads(sys.stdin.buffer.read()).items():
+    if isinstance(v, dict):
+        if v.get("Authorized"): print(k.split(":")[0][1:])'

@@ -16,6 +16,8 @@ let
     ".claude/statusline-command.sh"
     ".claude/output-styles"
     "bin/daily-check"
+    "bin/tcc-report"
+    "bin/tcc-reset-agents"
   ];
 
   configFiles = [

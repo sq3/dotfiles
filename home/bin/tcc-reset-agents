@@ -1,0 +1,12 @@
+#!/bin/sh
+# Revokes folder and Automation access from the apps agents run in; the app
+# asks again next time. Run after an agent session that needed temporary access.
+# Full Disk Access is left alone so a deliberately granted terminal keeps it.
+apps="com.github.wez.wezterm com.t3tools.t3code com.anthropic.claudefordesktop com.microsoft.VSCode"
+services="SystemPolicyDesktopFolder SystemPolicyDocumentsFolder SystemPolicyDownloadsFolder SystemPolicyRemovableVolumes SystemPolicyNetworkVolumes AppleEvents"
+for app in $apps; do
+  for s in $services; do
+    /usr/bin/tccutil reset "$s" "$app" >/dev/null 2>&1 || true
+  done
+  echo "reset: $app"
+done

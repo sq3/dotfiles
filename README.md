@@ -32,6 +32,20 @@ sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin -- sw
 
 Existing files in `$HOME` that home-manager would replace are renamed to `*.before-hm`.
 
+### Privacy permissions
+
+macOS lets no config grant these ahead of time, so click them on in System Settings → Privacy & Security right after setup instead of mid-meeting:
+
+| Permission | Apps |
+| --- | --- |
+| Screen & System Audio Recording | Zoom, Microsoft Teams, Slack, ClickShare |
+| Camera, Microphone | Zoom, Microsoft Teams, Slack |
+| Microphone | VoiceInk, MacWhisper |
+| Accessibility | AeroSpace, Raycast, Bartender, Magnet, Paste |
+| Location Services (only these) | Maps, Find My, Calendar, iStat Menus, Bartender, Arq (the last three read the Wi-Fi name) |
+
+Leave Full Disk Access off for terminals and editors by default. `tcc-report` lists every grant (needs Full Disk Access to run); `tcc-reset-agents` revokes folder and Automation access from WezTerm, T3 Code, Claude and VS Code after an agent session.
+
 ## Day to day
 
 ```sh
