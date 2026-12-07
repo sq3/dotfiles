@@ -42,6 +42,7 @@ macOS lets no config grant these ahead of time, so click them on in System Setti
 | Camera, Microphone | Zoom, Microsoft Teams, Slack |
 | Microphone | VoiceInk, MacWhisper |
 | Accessibility | AeroSpace, Raycast, Bartender, Magnet, Paste |
+| Notifications | terminal-notifier (daily-check reminders) |
 | Location Services (only these) | Maps, Find My, Calendar, iStat Menus, Bartender, Arq (the last three read the Wi-Fi name) |
 
 Leave Full Disk Access off for terminals and editors by default. `tcc-report` lists every grant (needs Full Disk Access to run); `tcc-reset-agents` revokes folder and Automation access from WezTerm, T3 Code, Claude and VS Code after an agent session.
@@ -49,8 +50,9 @@ Leave Full Disk Access off for terminals and editors by default. `tcc-report` li
 ## Day to day
 
 ```sh
-sudo /run/current-system/sw/bin/darwin-rebuild switch --flake ~/dotfiles#mbp  # apply changes (sudo PATH lacks darwin-rebuild)
-nix flake update                                    # update nixpkgs, modules and skills
+rebuild  # apply changes; alias for sudo /run/current-system/sw/bin/darwin-rebuild switch --flake ~/dotfiles#mbp
+nixup    # update nixpkgs, modules and skills (nix flake update)
+brewup   # brew update && brew upgrade
 brew bundle dump --file=~/dotfiles/Brewfile --force # after installing apps by hand
 ```
 

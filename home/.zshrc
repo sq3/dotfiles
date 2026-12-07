@@ -94,6 +94,11 @@ alias g='git'
 alias gi='git init --initial-branch=main'
 alias gc='git commit -m'
 
+# maintenance
+alias rebuild='sudo /run/current-system/sw/bin/darwin-rebuild switch --flake ~/dotfiles#mbp'
+alias brewup='brew update && brew upgrade'
+alias nixup='nix flake update --flake ~/dotfiles'
+
 alias bathelp='bat --plain --language=help'
 
 #
