@@ -26,6 +26,29 @@
     reattach = true;
   };
 
+  # Security baseline. FileVault, SIP and Gatekeeper are already on and can't
+  # be set declaratively; check them with `fdesetup status`, `csrutil status`,
+  # `spctl --status`.
+  networking.applicationFirewall = {
+    enable = true;
+    enableStealthMode = true; # ignore pings and probes to closed ports
+    allowSigned = true;
+    allowSignedApp = true;
+  };
+
+  system.defaults.CustomSystemPreferences."/Library/Preferences/com.apple.SoftwareUpdate" = {
+    AutomaticCheckEnabled = true;
+    AutomaticDownload = true;
+    CriticalUpdateInstall = true; # security responses and XProtect data
+    ConfigDataInstall = true;
+  };
+
+  system.defaults.CustomUserPreferences."com.apple.AdLib" = {
+    allowApplePersonalizedAdvertising = false;
+    allowIdentifierForAdvertising = false;
+    forceLimitAdTracking = true;
+  };
+
   # oh-my-zsh runs compinit itself
   programs.zsh = {
     enable = true;
@@ -156,6 +179,9 @@
 
     hitoolbox.AppleFnUsageType = "Do Nothing";
     SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;
-    loginwindow.GuestEnabled = false;
+    loginwindow = {
+      GuestEnabled = false;
+      DisableConsoleAccess = true; # no ">console" login bypass
+    };
   };
 }
