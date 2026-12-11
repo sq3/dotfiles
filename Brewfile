@@ -1,4 +1,5 @@
 tap "anomalyco/tap", trusted: { casks: ["hex"] }
+tap "chengffei/tap"
 tap "openai/tools"
 tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae"
 tap "hashicorp/tap"
@@ -124,6 +125,7 @@ cask "bartender"
 cask "blackhole-2ch"
 cask "theboredteam/boring-notch/boring-notch", trusted: true
 cask "brave-browser"
+cask "chengffei/tap/leaf", trusted: true
 cask "citrix-workspace"
 cask "claude"
 cask "claude-code"
