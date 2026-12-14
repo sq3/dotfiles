@@ -20,6 +20,9 @@ default-root-container-orientation = 'auto'
 
 automatically-unhide-macos-hidden-apps = true
 
+# macOS native tabs (Finder, Preview, ...) count as one window instead of one per tab. Needs AeroSpace restart
+experimental-native-tabs = true
+
 
 # Floating windows (popups, 1Password, Calendar, ...) follow the mouse monitor when they get focus
 on-focus-changed = ['exec-and-forget ~/.config/aerospace/scripts/pull-floating.sh']
@@ -246,13 +249,4 @@ run = 'layout floating'
 
 [[on-window-detected]]
 if.app-id = 'at.obdev.littlesnitch.agent'
-run = 'layout floating'
-
-# Native macOS tabs show up as separate windows; floating keeps hidden tabs from taking tiles
-[[on-window-detected]]
-if.app-id = 'com.apple.finder'
-run = 'layout floating'
-
-[[on-window-detected]]
-if.app-id = 'com.apple.Preview'
 run = 'layout floating'
